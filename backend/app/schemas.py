@@ -81,6 +81,22 @@ class AuthorSummary(BaseModel):
     full_name: str
 
 
+class BentoCardItem(BaseModel):
+    """Single tile inside a post's Bento grid."""
+
+    title: str = Field(min_length=1, max_length=80)
+    subtitle: str = Field(default="", max_length=160)
+    badge: str = Field(default="", max_length=30)
+    size: str = Field(default="small", pattern="^(small|wide|tall)$")
+    theme: str = Field(default="neutral", pattern="^(neutral|sky|amber|purple|dark)$")
+    image_url: str = Field(default="", max_length=500)
+
+    @field_validator("title", "subtitle", "badge", "image_url")
+    @classmethod
+    def strip_bento_fields(cls, value: str) -> str:
+        return value.strip()
+
+
 class PostCreate(BaseModel):
     """Payload for creating a social media post."""
 
@@ -89,6 +105,7 @@ class PostCreate(BaseModel):
     topic_tag: str = Field(default="", max_length=40)
     author_badge: str = Field(default="", max_length=40)
     image_urls: list[str] = Field(default_factory=list, max_length=6)
+    bento_cards: list[BentoCardItem] = Field(default_factory=list, max_length=8)
 
     @field_validator("title", "content", "topic_tag", "author_badge")
     @classmethod
@@ -110,6 +127,7 @@ class PostResponse(BaseModel):
     topic_tag: str
     author_badge: str
     image_urls: list[str]
+    bento_cards: list[BentoCardItem] = Field(default_factory=list)
     views_count: int
     likes_count: int
     comments_count: int

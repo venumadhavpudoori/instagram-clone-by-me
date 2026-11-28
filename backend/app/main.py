@@ -27,6 +27,9 @@ async def lifespan(_app: FastAPI):
         conn.execute(
             text("CREATE INDEX IF NOT EXISTS ix_comments_parent_id ON comments (parent_id)")
         )
+        conn.execute(
+            text("ALTER TABLE posts ADD COLUMN IF NOT EXISTS bento_cards JSON NOT NULL DEFAULT '[]'::json")
+        )
     yield
 
 

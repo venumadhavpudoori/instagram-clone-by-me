@@ -4,6 +4,18 @@ export interface AuthorSummary {
   full_name: string;
 }
 
+export type BentoCardSize = "small" | "wide" | "tall";
+export type BentoCardTheme = "neutral" | "sky" | "amber" | "purple" | "dark";
+
+export interface BentoCardItem {
+  title: string;
+  subtitle: string;
+  badge: string;
+  size: BentoCardSize;
+  theme: BentoCardTheme;
+  image_url: string;
+}
+
 export interface Post {
   id: number;
   title: string;
@@ -11,6 +23,7 @@ export interface Post {
   topic_tag: string;
   author_badge: string;
   image_urls: string[];
+  bento_cards: BentoCardItem[];
   views_count: number;
   likes_count: number;
   comments_count: number;
@@ -37,6 +50,7 @@ export interface PostCreatePayload {
   topic_tag?: string;
   author_badge?: string;
   image_urls?: string[];
+  bento_cards?: BentoCardItem[];
 }
 
 export interface LikeToggleResponse {

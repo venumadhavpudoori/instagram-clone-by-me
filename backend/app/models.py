@@ -44,6 +44,7 @@ class Post(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     image_urls: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    bento_cards: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
     views_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

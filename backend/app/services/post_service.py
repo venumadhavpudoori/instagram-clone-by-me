@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.models import Comment, Post, PostLike, PostView, User, UserFollow, UserSubscription
 from app.schemas import (
     AuthorSummary,
+    BentoCardItem,
     LikeToggleResponse,
     PostCreate,
     PostResponse,
@@ -27,6 +28,7 @@ def _serialize_post(
         topic_tag=post.topic_tag,
         author_badge=post.author_badge,
         image_urls=post.image_urls or [],
+        bento_cards=[BentoCardItem.model_validate(item) for item in (post.bento_cards or [])],
         views_count=post.views_count,
         likes_count=likes_count,
         comments_count=comments_count,
@@ -194,6 +196,7 @@ def create_post(db: Session, author: User, payload: PostCreate) -> PostResponse:
         title=payload.title,
         content=payload.content,
         image_urls=payload.image_urls,
+        bento_cards=[card.model_dump() for card in payload.bento_cards],
         views_count=1,
     )
     db.add(post)

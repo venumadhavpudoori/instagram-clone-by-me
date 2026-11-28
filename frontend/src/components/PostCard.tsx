@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { BentoGrid } from "@/components/BentoGrid";
 import { CommentSection } from "@/components/CommentSection";
 import { postService } from "@/services/postService";
 import { userService } from "@/services/userService";
@@ -259,6 +260,11 @@ export function PostCard({ post, onDeleted, onAuthorRelationChange }: PostCardPr
             </div>
           ))}
         </div>
+      )}
+
+      {/* Bento Cards Grid */}
+      {post.bento_cards && post.bento_cards.length > 0 && (
+        <BentoGrid cards={post.bento_cards} />
       )}
 
       {/* Engagement Footer */}
