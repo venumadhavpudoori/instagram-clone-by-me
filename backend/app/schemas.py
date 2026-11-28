@@ -114,8 +114,24 @@ class PostResponse(BaseModel):
     likes_count: int
     comments_count: int
     is_liked: bool
+    is_following: bool = False
+    is_subscribed: bool = False
     created_at: datetime
     author: AuthorSummary
+
+
+class FollowToggleResponse(BaseModel):
+    """Result of toggling follow on a user."""
+
+    following: bool
+    followers_count: int
+
+
+class SubscribeToggleResponse(BaseModel):
+    """Result of toggling subscription to a user."""
+
+    subscribed: bool
+    subscribers_count: int
 
 
 class LikeToggleResponse(BaseModel):

@@ -1,28 +1,51 @@
 "use client";
 
-import { Eye, MessageSquare, ThumbsUp, Trash2 } from "lucide-react";
-import { useState } from "react";
+import {
+  Bell,
+  BellRing,
+  Eye,
+  MessageSquare,
+  ThumbsUp,
+  Trash2,
+  UserCheck,
+  UserPlus,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { CommentSection } from "@/components/CommentSection";
 import { postService } from "@/services/postService";
+import { userService } from "@/services/userService";
 import { Post } from "@/types/post";
 import { formatRelativeTime } from "@/utils/time";
 
 interface PostCardProps {
   post: Post;
   onDeleted?: (postId: number) => void;
+  onAuthorRelationChange?: (
+    authorId: number,
+    patch: { is_following?: boolean; is_subscribed?: boolean }
+  ) => void;
 }
 
-export function PostCard({ post, onDeleted }: PostCardProps) {
+export function PostCard({ post, onDeleted, onAuthorRelationChange }: PostCardProps) {
   const { user } = useAuth();
   const [likesCount, setLikesCount] = useState(post.likes_count);
   const [isLiked, setIsLiked] = useState(post.is_liked);
+  const [isFollowing, setIsFollowing] = useState(post.is_following);
+  const [isSubscribed, setIsSubscribed] = useState(post.is_subscribed);
   const [commentsCount, setCommentsCount] = useState(post.comments_count);
   const [showComments, setShowComments] = useState(false);
   const [liking, setLiking] = useState(false);
+  const [togglingFollow, setTogglingFollow] = useState(false);
+  const [togglingSubscribe, setTogglingSubscribe] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    setIsFollowing(post.is_following);
+    setIsSubscribed(post.is_subscribed);
+  }, [post.is_following, post.is_subscribed]);
 
   const displayName = post.author.full_name || post.author.username;
   const initials = displayName.slice(0, 2).toUpperCase();
@@ -59,6 +82,46 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
     }
   };
 
+  const handleToggleFollow = async () => {
+    if (!user) {
+      setActionError("Please log in to follow users.");
+      return;
+    }
+    if (togglingFollow) return;
+
+    setTogglingFollow(true);
+    setActionError(null);
+    try {
+      const res = await userService.toggleFollow(post.author.id);
+      setIsFollowing(res.following);
+      onAuthorRelationChange?.(post.author.id, { is_following: res.following });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update follow status.");
+    } finally {
+      setTogglingFollow(false);
+    }
+  };
+
+  const handleToggleSubscribe = async () => {
+    if (!user) {
+      setActionError("Please log in to subscribe to users.");
+      return;
+    }
+    if (togglingSubscribe) return;
+
+    setTogglingSubscribe(true);
+    setActionError(null);
+    try {
+      const res = await userService.toggleSubscribe(post.author.id);
+      setIsSubscribed(res.subscribed);
+      onAuthorRelationChange?.(post.author.id, { is_subscribed: res.subscribed });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update subscription.");
+    } finally {
+      setTogglingSubscribe(false);
+    }
+  };
+
   return (
     <article className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:border-neutral-300">
       {/* Header: Avatar + Author + Badge + Topic Tag */}
@@ -80,6 +143,56 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          {user?.id !== post.author.id && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleFollow}
+                disabled={togglingFollow}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
+                  isFollowing
+                    ? "border border-neutral-200 bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                    : "bg-sky-500 text-white hover:bg-sky-600"
+                }`}
+              >
+                {isFollowing ? (
+                  <>
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Following
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-3.5 w-3.5" />
+                    Follow
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleSubscribe}
+                disabled={togglingSubscribe}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
+                  isSubscribed
+                    ? "border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                    : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100"
+                }`}
+              >
+                {isSubscribed ? (
+                  <>
+                    <BellRing className="h-3.5 w-3.5" />
+                    Subscribed
+                  </>
+                ) : (
+                  <>
+                    <Bell className="h-3.5 w-3.5" />
+                    Subscribe
+                  </>
+                )}
+              </button>
+            </>
+          )}
+
           {post.topic_tag && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700">
               <span className="grid grid-cols-2 gap-0.5">

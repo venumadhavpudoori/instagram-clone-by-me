@@ -15,8 +15,20 @@ export interface Post {
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
+  is_following: boolean;
+  is_subscribed: boolean;
   created_at: string;
   author: AuthorSummary;
+}
+
+export interface FollowToggleResponse {
+  following: boolean;
+  followers_count: number;
+}
+
+export interface SubscribeToggleResponse {
+  subscribed: boolean;
+  subscribers_count: number;
 }
 
 export interface PostCreatePayload {

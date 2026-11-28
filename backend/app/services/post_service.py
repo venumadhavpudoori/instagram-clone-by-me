@@ -2,7 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Comment, Post, PostLike, PostView, User
+from app.models import Comment, Post, PostLike, PostView, User, UserFollow, UserSubscription
 from app.schemas import (
     AuthorSummary,
     LikeToggleResponse,
@@ -17,6 +17,8 @@ def _serialize_post(
     likes_count: int,
     comments_count: int,
     is_liked: bool,
+    is_following: bool = False,
+    is_subscribed: bool = False,
 ) -> PostResponse:
     return PostResponse(
         id=post.id,
@@ -29,6 +31,8 @@ def _serialize_post(
         likes_count=likes_count,
         comments_count=comments_count,
         is_liked=is_liked,
+        is_following=is_following,
+        is_subscribed=is_subscribed,
         created_at=post.created_at,
         author=AuthorSummary.model_validate(post.author),
     )
@@ -102,12 +106,31 @@ def list_posts(
     comments_map = {post_id: count for post_id, count in comment_rows}
 
     liked_post_ids: set[int] = set()
+    following_author_ids: set[int] = set()
+    subscribed_author_ids: set[int] = set()
     if current_user_id is not None:
+        author_ids = list({post.author_id for post in posts})
         liked_post_ids = set(
             db.scalars(
                 select(PostLike.post_id).where(
                     PostLike.post_id.in_(post_ids),
                     PostLike.user_id == current_user_id,
+                )
+            ).all()
+        )
+        following_author_ids = set(
+            db.scalars(
+                select(UserFollow.following_id).where(
+                    UserFollow.follower_id == current_user_id,
+                    UserFollow.following_id.in_(author_ids),
+                )
+            ).all()
+        )
+        subscribed_author_ids = set(
+            db.scalars(
+                select(UserSubscription.target_user_id).where(
+                    UserSubscription.subscriber_id == current_user_id,
+                    UserSubscription.target_user_id.in_(author_ids),
                 )
             ).all()
         )
@@ -118,6 +141,8 @@ def list_posts(
             likes_count=likes_map.get(post.id, 0),
             comments_count=comments_map.get(post.id, 0),
             is_liked=post.id in liked_post_ids,
+            is_following=post.author_id in following_author_ids,
+            is_subscribed=post.author_id in subscribed_author_ids,
         )
         for post in posts
     ]

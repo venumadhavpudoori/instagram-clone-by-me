@@ -8,6 +8,7 @@ from app.database import Base, engine
 from app.routers.auth import router as auth_router
 from app.routers.comments import router as comments_router
 from app.routers.posts import router as posts_router
+from app.routers.users import router as users_router
 
 settings = get_settings()
 
@@ -46,6 +47,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(posts_router)
 app.include_router(comments_router)
+app.include_router(users_router)
 
 
 @app.get("/health")

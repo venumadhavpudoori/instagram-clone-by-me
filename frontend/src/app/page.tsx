@@ -95,6 +95,13 @@ export default function HomePage() {
               key={post.id}
               post={post}
               onDeleted={(id) => setPosts((prev) => prev.filter((item) => item.id !== id))}
+              onAuthorRelationChange={(authorId, patch) =>
+                setPosts((prev) =>
+                  prev.map((item) =>
+                    item.author.id === authorId ? { ...item, ...patch } : item
+                  )
+                )
+              }
             />
           ))}
         </div>
